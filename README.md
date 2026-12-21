@@ -32,17 +32,23 @@ if (limiter.allowRequest()) {
 
 ## Running Tests
 
-Use JDK 17 or newer and Maven.
-
+Make sure JDK 17 or newer and Maven are installed.
 ```bash
 mvn clean test
 ```
 
-The concurrent tests release workers together against one limiter with a controlled clock. They check that exactly 10 of 100 requests are accepted, that only one worker takes the last slot, and that a new second gets a fresh quota.
+The concurrent tests use multiple threads sharing the same rate limiter. They verify that:
+
+- Only 10 out of 100 requests are accepted when the limit is 10.
+- Only one thread is allowed when a single request slot is left.
+- The request counter resets when a new second starts.
+
+A controlled clock is used to avoid timing-related inconsistencies during testing.
 
 ## Complexity
 
-Each request takes O(1) time, excluding the wait for the lock. The limiter uses O(1) space.
+- Time: O(1) per request, excluding the time spent waiting for the lock.
+- Space: O(1), since only a fixed number of variables are maintained regardless of the number of requests.
 
 ## Assumptions and Limitations
 
